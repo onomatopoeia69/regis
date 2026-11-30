@@ -12,7 +12,8 @@ use App\Core\Session;
 
     public function index()
     {   
-        $id = Session::get('emp_user_id');
+        $id =  Session::get('user_id');
+        $email = Session::get('email');
         $admin_name = Session::get('first_name'); 
         $parts = explode(" ", trim($admin_name));
         $firstName = $parts[0];
@@ -20,9 +21,8 @@ use App\Core\Session;
 
 
         // i configure the id in the sms database to make it dup, make it fk
-
        
-        $this->render('/home',['name' => $admin_name,'first_two' => $first_parts]);
+        $this->render('/home',['name' => $admin_name,'first_two' => $first_parts,'email'=>$email]);
 
     }
 
