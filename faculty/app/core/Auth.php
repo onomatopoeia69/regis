@@ -27,7 +27,7 @@ class Auth {
     }
 
     public static function check() {
-        return Session::get('emp_user_id') !== null;
+         return Session::get('faculty_account_id') !== null;
     }
 
     public static function logout() {

@@ -28,7 +28,7 @@ use App\Models\Section;
     public function index($id)
     {
           
-        $employee_name = Session::get('employee_name');
+        $employee_name = Session::get('faculty_username');
         $parts = explode(" ", trim($employee_name));
         $firstName = $parts[0];
         $first_parts = substr($firstName, 0, 2);

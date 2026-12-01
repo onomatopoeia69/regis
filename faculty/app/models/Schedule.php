@@ -22,7 +22,7 @@ protected function allClassList($paginate = true)
     $section     = $_GET['section'] ?? '';
     $subject     = $_GET['subject'] ?? '';
 
-    $employee_id = $_SESSION['emp_user_id'] ?? 0;
+    $employee_id = $_SESSION['employee_id'] ?? 0;
 
     $perPage = isset($_GET['limit']) ? (int) $_GET['limit'] : 10;
     $page    = isset($_GET['page']) ? (int) $_GET['page'] : 1;

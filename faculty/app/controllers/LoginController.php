@@ -3,169 +3,149 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
-use App\Helper\Links;
-use App\Models\Users;
+use App\Models\FacultyAccounts;
 use App\Services\RateLimiter;
+use App\Helper\Links;
 
 class LoginController extends Controller
 {
-   
     public function index()
     {
         $this->render('/login');
     }
 
-public function login()
-{
-    header('Content-Type: application/json');
+    public function login()
+    {
+        header('Content-Type: application/json');
 
-    $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents('php://input'), true);
 
-    $username = trim($input['username'] ?? '');
-    $password = $input['password'] ?? '';
+        $username = trim($input['username'] ?? '');
+        $password = $input['password'] ?? '';
 
-    $rate = new RateLimiter(5, 60);
+        if ($username === '' || $password === '') {
+            http_response_code(422);
 
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-    $key = "login:$username:$ip";
+            echo json_encode([
+                'success' => false,
+                'message' => 'Username and password are required.'
+            ]);
+            exit;
+        }
 
-    // RATE LIMITER
-    if ($rate->tooManyAttempts($key)) {
+        // Rate limiter
+        $rate = new RateLimiter(5, 60);
 
-        http_response_code(429);
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $key = "faculty-login:$username:$ip";
+
+        if ($rate->tooManyAttempts($key)) {
+            http_response_code(429);
+
+            echo json_encode([
+                'success' => false,
+                'error_type' => 'rate_limit',
+                'message' => 'Too many login attempts. Try again later.',
+                'retry_after' => $rate->availableIn($key)
+            ]);
+            exit;
+        }
+
+        
+        $account = FacultyAccounts::findByUsername($username);
+
+        if (!$account) {
+            $rate->hit($key);
+
+            http_response_code(401);
+
+            echo json_encode([
+                'success' => false,
+                'value' => $account,
+                'message' => 'Invalid username or password.'
+            ]);
+            exit;
+        }
+
+        
+        if ($account['account_status'] !== 'Active') {
+            http_response_code(403);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Your instructor account is not active.'
+            ]);
+            exit;
+        }
+
+        // Check database account lock
+        if (
+            !empty($account['locked_until']) &&
+            strtotime($account['locked_until']) > time()
+        ) {
+            http_response_code(423);
+
+            echo json_encode([
+                'success' => false,
+                'error_type' => 'account_locked',
+                'message' => 'Your account is temporarily locked. Please try again later.'
+            ]);
+            exit;
+        }
+
+        // Verify password
+        if (!password_verify($password, $account['password'])) {
+
+            FacultyAccounts::recordFailedAttempt(
+                $account['account_id']
+            );
+
+            $rate->hit($key);
+
+            http_response_code(401);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Invalid username or password.'
+            ]);
+            exit;
+        }
+
+        // Successful login
+        FacultyAccounts::resetFailedAttempts(
+            $account['account_id']
+        );
+
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        // Prevent session fixation
+        session_regenerate_id(true);
+
+        // Instructor session
+        $_SESSION['faculty_account_id'] = $account['account_id'];
+        $_SESSION['faculty_id'] = $account['faculty_id'];
+        $_SESSION['faculty_username'] = $account['username'];
+        $_SESSION['employee_id'] = $account['employee_id'];
+
+        $_SESSION['first_time_login'] = (bool) $account['first_time_login'];
+
+        $rate->clear($key);
 
         echo json_encode([
-            'success' => false,
-            'error_type' => 'rate_limit',
-            'message' => 'Too many login attempts. Try again later.',
-            'retry_after' => $rate->availableIn($key)
+            'success' => true,
+            'redirect' => Links::goTo(
+                !empty($account['first_time_login'])
+                    ? '/home'
+                    : '/home'
+            )
         ]);
 
         exit;
     }
- 
 
-    // CALLING THE ENDPOINT
-    $ch = curl_init('https://portal.bcp-hrms.com/modules/portal/employee-api-login');
-
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_RETURNTRANSFER => true,
-
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Accept: application/json'
-        ],
-
-        CURLOPT_POSTFIELDS => json_encode([
-            'username' => $username,
-            'password' => $password
-        ]),
-
-        CURLOPT_TIMEOUT => 10
-    ]);
-
-    $response = curl_exec($ch);
-
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-    $curlError = curl_error($ch);
-
-    curl_close($ch);
-
-    if ($response === false || $curlError) {
-
-        http_response_code(503);
-
-        echo json_encode([
-            'success' => false,
-            'error_type' => 'api_unavailable',
-            'message' => 'Authentication service is unavailable.'
-        ]);
-
-        exit;
-    }
-
-    // IF SUCCESS DECODE IT , HAHAHAHA
-
-    $result = json_decode($response, true);
-
-    if (!is_array($result)) {
-
-        http_response_code(502);
-
-        echo json_encode([
-            'success' => false,
-            'error_type' => 'invalid_api_response',
-            'message' => 'Invalid response from authentication service.'
-        ]);
-
-        exit;
-    }
-
-
-    if (
-        $httpCode !== 200 ||
-        !($result['success'] ?? false)
-    ) {
-
-        $rate->hit($key);
-
-        http_response_code(401);
-
-        echo json_encode([
-            'success' => false,
-            'error_type' => 'invalid_input',
-            'message' => $result['message']
-                ?? 'Invalid username or password.'
-        ]);
-
-        exit;
-    }
-
-
- 
-    $employee = $result['data'] ?? null;
-
-    if (!$employee || !isset($employee['id'])) {
-
-        http_response_code(502);
-
-        echo json_encode([
-            'success' => false,
-            'error_type' => 'invalid_api_response',
-            'message' => 'Authentication service returned incomplete user data.'
-        ]);
-
-        exit;
-    }
-
-
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    $_SESSION['emp_user_id'] = $employee['id'];
-    $_SESSION['employee_name'] = $employee['employee_name'];
-    $_SESSION['username'] = $employee['username'];
-    $_SESSION['role'] = $employee['role'];
-    $_SESSION['is_admin'] = $employee['is_admin'];
-
-
-  
-    $rate->clear($key);
-
-    echo json_encode([
-        'success' => true,
-        'redirect' => Links::goTo('/home')
-    ]);
-
-    exit;
-}
-
-    
-
-    public function logout()
+     public function logout()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -178,4 +158,7 @@ public function login()
         Links::redirect('/login');
         exit;
     }
+
+
+
 }
