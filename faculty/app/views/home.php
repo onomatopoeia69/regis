@@ -1,3 +1,19 @@
+<?php
+$name = $name ?? 'Faculty';
+$first_two = $first_two ?? 'FA';
+$dashboard = $dashboard ?? [];
+$todaySchedule = $todaySchedule ?? [];
+$pendingGrades = (int) ($pendingGrades ?? 0);
+
+$e = static function ($value): string {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
+
+$formatTime = static function ($time): string {
+    return !empty($time) ? date('h:i A', strtotime($time)) : '--:--';
+};
+?>
+
 <?php include __DIR__ .'/partials/sidebar.php'; ?>
 
 <?php include __DIR__ .'/partials/header.php'; ?>
@@ -10,7 +26,7 @@
         <div id="dashboard-title">
             <h1 class="h3 mb-0 text-gray-800 fw-bold">Dashboard</h1>
             <p class="text-muted small mb-0">
-                Welcome back! Here's what's happening with your classes today.
+                Welcome back, <?= $e($name) ?>! Here's what's happening with your classes today.
             </p>
         </div>
     </div>
@@ -28,7 +44,7 @@
                                 Class Assignments
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">
-                                4
+                                <?= number_format((int) ($dashboard['total_classes'] ?? 0)) ?>
                             </div>
                         </div>
 
@@ -50,7 +66,7 @@
                                 My Students
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">
-                                128
+                                <?= number_format((int) ($dashboard['total_students'] ?? 0)) ?>
                             </div>
                         </div>
 
@@ -72,7 +88,7 @@
                                 Subjects
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">
-                                3
+                                <?= number_format((int) ($dashboard['total_subjects'] ?? 0)) ?>
                             </div>
                         </div>
 
@@ -94,7 +110,7 @@
                                 Pending Grades
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">
-                                12
+                                <?= number_format($pendingGrades) ?>
                             </div>
                         </div>
 
@@ -129,76 +145,68 @@
 
                 <div class="card-body">
 
-                    <!-- Class 1 -->
-                    <div class="d-flex align-items-center border-bottom py-3">
+                    <?php if (!empty($todaySchedule)): ?>
 
-                        <div class="me-3 text-center" style="min-width: 80px;">
-                            <div class="fw-bold">08:00 AM</div>
-                            <small class="text-muted">09:30 AM</small>
-                        </div>
+                        <?php foreach ($todaySchedule as $schedule): ?>
+                            <div class="d-flex align-items-center border-bottom py-3 flex-wrap gap-3">
 
-                        <div class="border-start ps-3 flex-grow-1">
-                            <h6 class="fw-bold mb-1">
-                                IT101 - Introduction to Computing
-                            </h6>
+                                <div class="me-2 text-center" style="min-width: 80px;">
+                                    <div class="fw-bold">
+                                        <?= $e($formatTime($schedule['start_time'] ?? null)) ?>
+                                    </div>
+                                    <small class="text-muted">
+                                        <?= $e($formatTime($schedule['end_time'] ?? null)) ?>
+                                    </small>
+                                </div>
 
-                            <div class="small text-muted">
-                                <i class="fas fa-users me-1"></i>
-                                BSIS-1001
-                                <span class="mx-2">•</span>
-                                <i class="fas fa-door-open me-1"></i>
-                                Room 201
+                                <div class="border-start ps-3 flex-grow-1">
+                                    <h6 class="fw-bold mb-1">
+                                        <?= $e($schedule['subject_code'] ?? 'N/A') ?>
+                                        -
+                                        <?= $e($schedule['subject_name'] ?? 'Unnamed Subject') ?>
+                                    </h6>
+
+                                    <div class="small text-muted">
+                                        <i class="fas fa-users me-1"></i>
+                                        <?= $e($schedule['section_code'] ?? 'N/A') ?>
+                                        <span class="mx-2">•</span>
+                                        <i class="fas fa-door-open me-1"></i>
+                                        <?= $e($schedule['room_code'] ?? 'N/A') ?>
+                                    </div>
+                                </div>
+
+                                <?php
+                                $status = $schedule['status'] ?? 'Scheduled';
+                                $statusClass = match ($status) {
+                                    'Completed' => 'bg-success',
+                                    'Cancelled' => 'bg-danger',
+                                    default => 'bg-primary'
+                                };
+                                ?>
+
+                                <span class="badge <?= $e($statusClass) ?>">
+                                    <?= $e($status) ?>
+                                </span>
+
+                                <a href="<?= BASE_URL ?>/<?= (int) ($schedule['schedule_id'] ?? 0) ?>/class"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View Class
+                                </a>
+
                             </div>
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                            <h6 class="fw-bold">No classes today</h6>
+                            <p class="text-muted small mb-0">
+                                You don't have any scheduled classes today.
+                            </p>
                         </div>
 
-                        <a href="<?= BASE_URL ?>/classes/1"
-                           class="btn btn-sm btn-outline-primary">
-                            View Class
-                        </a>
-
-                    </div>
-
-
-                    <!-- Class 2 -->
-                    <div class="d-flex align-items-center border-bottom py-3">
-
-                        <div class="me-3 text-center" style="min-width: 80px;">
-                            <div class="fw-bold">10:00 AM</div>
-                            <small class="text-muted">11:30 AM</small>
-                        </div>
-
-                        <div class="border-start ps-3 flex-grow-1">
-                            <h6 class="fw-bold mb-1">
-                                IT104 - Computer Hardware Fundamentals
-                            </h6>
-
-                            <div class="small text-muted">
-                                <i class="fas fa-users me-1"></i>
-                                BSIS-1002
-                                <span class="mx-2">•</span>
-                                <i class="fas fa-door-open me-1"></i>
-                                Room 305
-                            </div>
-                        </div>
-
-                        <a href="<?= BASE_URL ?>/classes/2"
-                           class="btn btn-sm btn-outline-primary">
-                            View Class
-                        </a>
-
-                    </div>
-
-
-                    <!-- No Classes Example -->
-                    <!--
-                    <div class="text-center py-5">
-                        <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
-                        <h6 class="fw-bold">No classes today</h6>
-                        <p class="text-muted small mb-0">
-                            You don't have any scheduled classes today.
-                        </p>
-                    </div>
-                    -->
+                    <?php endif; ?>
 
                 </div>
             </div>
@@ -231,7 +239,11 @@
                             </h6>
 
                             <p class="text-muted small mb-2">
-                                12 students have missing grades.
+                                <?php if ($pendingGrades > 0): ?>
+                                    <?= number_format($pendingGrades) ?> student grade record(s) need attention.
+                                <?php else: ?>
+                                    No pending grade records.
+                                <?php endif; ?>
                             </p>
 
                             <a href="<?= BASE_URL ?>/grades"
@@ -300,228 +312,12 @@
     </div>
 
 
-    <!-- Activity / Calendar -->
-    <div class="row d-flex align-items-stretch">
+   
 
-        <!-- Calendar -->
-        <div class="col-lg-8 mb-4">
 
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
-
-                    <h6 class="m-0 fw-bold text-primary">
-                        Academic Calendar
-                    </h6>
-
-                </div>
-
-                <div class="card-body">
-                    <div id="homeCalendar"
-                         style="height: 100%; width: 100%;">
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- Activity Chart -->
-        <div class="col-lg-4 mb-4">
-
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-
-                    <h6 class="m-0 fw-bold text-primary">
-                        My Activity
-                    </h6>
-
-                    <select id="period"
-                            class="form-select form-select-sm w-auto">
-
-                        <option value="7days" selected>
-                            7 Days
-                        </option>
-
-                        <option value="this_week">
-                            This Week
-                        </option>
-
-                        <option value="this_month">
-                            This Month
-                        </option>
-
-                        <option value="last_month">
-                            Last Month
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <div class="card-body p-2">
-
-                    <canvas id="activityChart"
-                            style="height: 100%; width: 100%;">
-                    </canvas>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- Quick Actions -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header bg-white py-3">
-
-            <h6 class="m-0 fw-bold text-primary">
-                Quick Actions
-            </h6>
-
-        </div>
-
-        <div class="card-body">
-
-            <div class="row g-3">
-
-                <!-- Take Attendance -->
-                <div class="col-6 col-md-4 col-lg-3">
-
-                    <a href="<?= BASE_URL ?>/attendance"
-                       class="text-decoration-none">
-
-                        <div class="card h-100 text-center shadow-sm border-0">
-
-                            <div class="card-body py-3">
-
-                                <div class="bg-light text-primary mb-2 mx-auto d-inline-block p-3 rounded-circle">
-                                    <i class="fas fa-calendar-check fa-lg"></i>
-                                </div>
-
-                                <h6 class="fw-bold mb-1 text-dark">
-                                    Take Attendance
-                                </h6>
-
-                                <p class="text-muted small mb-0">
-                                    Record class attendance
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- Enter Grades -->
-                <div class="col-6 col-md-4 col-lg-3">
-
-                    <a href="<?= BASE_URL ?>/grades"
-                       class="text-decoration-none">
-
-                        <div class="card h-100 text-center shadow-sm border-0">
-
-                            <div class="card-body py-3">
-
-                                <div class="bg-light text-success mb-2 mx-auto d-inline-block p-3 rounded-circle">
-                                    <i class="fas fa-clipboard-list fa-lg"></i>
-                                </div>
-
-                                <h6 class="fw-bold mb-1 text-dark">
-                                    Enter Grades
-                                </h6>
-
-                                <p class="text-muted small mb-0">
-                                    Record student grades
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- My Students -->
-                <div class="col-6 col-md-4 col-lg-3">
-
-                    <a href="<?= BASE_URL ?>/students"
-                       class="text-decoration-none">
-
-                        <div class="card h-100 text-center shadow-sm border-0">
-
-                            <div class="card-body py-3">
-
-                                <div class="bg-light text-warning mb-2 mx-auto d-inline-block p-3 rounded-circle">
-                                    <i class="fas fa-users fa-lg"></i>
-                                </div>
-
-                                <h6 class="fw-bold mb-1 text-dark">
-                                    My Students
-                                </h6>
-
-                                <p class="text-muted small mb-0">
-                                    View assigned students
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- My Schedule -->
-                <div class="col-6 col-md-4 col-lg-3">
-
-                    <a href="<?= BASE_URL ?>/schedule"
-                       class="text-decoration-none">
-
-                        <div class="card h-100 text-center shadow-sm border-0">
-
-                            <div class="card-body py-3">
-
-                                <div class="bg-light text-info mb-2 mx-auto d-inline-block p-3 rounded-circle">
-                                    <i class="fas fa-calendar-alt fa-lg"></i>
-                                </div>
-
-                                <h6 class="fw-bold mb-1 text-dark">
-                                    My Schedule
-                                </h6>
-
-                                <p class="text-muted small mb-0">
-                                    View teaching schedule
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
 
 </div>
-```
+
 
 </main>
 

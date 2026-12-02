@@ -4,30 +4,45 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Session;
+use App\Models\Dashboard;
 
-
- class HomeController extends Controller
- {
-  
-
+class HomeController extends Controller
+{
     public function index()
-    {   
-        $id = Session::get('employee_id');
-        $employee_name = Session::get('faculty_username');
-        $parts = explode(" ", trim($employee_name));
-        $firstName = $parts[0];
-        $first_parts = substr($firstName, 0, 2);
+    {
+        $employeeId = Session::get('employee_id');
 
+        $employeeName = Session::get('faculty_username');
 
-        // i configure the id in the sms database to make it dup, make it fk
+        $parts = explode(
+            ' ',
+            trim($employeeName ?? 'Faculty')
+        );
 
-       
-        $this->render('/home',['name' => $firstName,'first_two' => $first_parts]);
+        $firstName = $parts[0] ?? 'Faculty';
 
+        $firstTwo = substr($firstName, 0, 2);
+
+        // Dashboard overview
+        $dashboard = Dashboard::getOverview($employeeId);
+
+        // Today's schedule
+        $todaySchedule = Dashboard::getTodaySchedule(
+            $employeeId
+        );
+
+        // Pending grades
+        $pendingGrades = Dashboard::getPendingGrades(
+            $employeeId
+        );
+
+        $this->render('/home', [
+            'name' => $firstName,
+            'first_two' => $firstTwo,
+
+            'dashboard' => $dashboard,
+            'todaySchedule' => $todaySchedule,
+            'pendingGrades' => $pendingGrades
+        ]);
     }
-
-  
-
-    
- }
- 
+}
