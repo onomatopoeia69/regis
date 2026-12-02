@@ -4,7 +4,7 @@ use App\Controllers\ClassController;
 use App\Controllers\ClassesController;
 use App\Controllers\HomeController;
 use App\Controllers\LoginController;
-
+use App\Controllers\FacultyScheduleController;      
 
 
 
@@ -112,6 +112,12 @@ $r->addRoute('GET','/{id:\d+}/grades/excel',[
     'middleware' => ['auth'],
     'uses' => [ClassController::class,'downloadTemplate']                                                                                       
 ]);
+
+$r->addRoute('GET','/class-schedule',[
+    'middleware' => ['auth'],
+    'uses' => [FacultyScheduleController::class,'index']                                                                                       
+]);
+
 
 
 $r->addRoute('POST','/grades/import-excel',[
