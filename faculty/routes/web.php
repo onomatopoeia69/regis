@@ -108,6 +108,14 @@ $r->addRoute('POST','/grades/save',[
 ]);
 
 
+$r->addRoute('GET','/class/{id:\d+}/students/pdf',[
+ 
+    'middleware' => ['auth'],
+    'uses' => [ClassController::class,'studentsPdf']                                                                                       
+
+]);
+
+
 $r->addRoute('GET','/{id:\d+}/grades/excel',[
     'middleware' => ['auth'],
     'uses' => [ClassController::class,'downloadTemplate']                                                                                       

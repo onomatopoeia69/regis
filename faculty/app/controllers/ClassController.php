@@ -45,6 +45,17 @@ use App\Models\Section;
         $faculty = Faculty::find($faculty_load['faculty_id']);
 
 
+        $students = Enrollment::getStudentsBySchedule($schedule['id']);
+
+        $totalStudents = count($students);
+
+        $enrolledStudents = count(array_filter($students, function ($student) {
+            return strtolower($student['status'] ?? '') === 'enrolled';
+        }));
+
+        $otherStudents = $totalStudents - $enrolledStudents;
+
+
 
         $this->render('/class/class',
         [
@@ -59,7 +70,14 @@ use App\Models\Section;
           'faculty_load' => $faculty_load,
           'school_year' => $school_year,
           'semester' => $semester,
-          'faculty' => $faculty
+          'faculty' => $faculty,
+
+          'students' => $students,
+            'studentSummary' => [
+                'total' => $totalStudents,
+                'enrolled' => $enrolledStudents,
+                'other' => $otherStudents
+            ],
       ]);
 
     }
@@ -608,6 +626,59 @@ public function importExcel()
         'line' => $e->getLine()
     ], 422);
     }
+}
+
+
+public function studentsPdf($id)
+{
+    $scheduleId = (int) $id;
+
+    $schedule = Schedule::find($scheduleId);
+
+    if (!$schedule) {
+        http_response_code(404);
+        exit('Class not found.');
+    }
+
+    // Get the students for this class.
+    $students = Enrollment::getStudentsBySchedule($scheduleId);
+
+    // Get class details.
+    $subject = Subject::find($schedule['subject_id']);
+    $section = Section::find($schedule['section_id']);
+
+    $facultyLoad = FacultyLoad::find(
+        $schedule['faculty_load_id']
+    );
+
+    $schoolYear = SchoolYear::find(
+        $facultyLoad['school_year_id']
+    );
+
+    $semester = Semester::find(
+        $facultyLoad['semester_id']
+    );
+
+    // Load the PDF view.
+    ob_start();
+
+    require VIEW_PATH . '/pdf/student-pdf.php';
+
+    $html = ob_get_clean();
+
+    // Generate PDF.
+    $dompdf = new \Dompdf\Dompdf();
+
+    $dompdf->loadHtml($html);
+    $dompdf->setPaper('A4', 'portrait');
+    $dompdf->render();
+
+    $dompdf->stream(
+        'class-students-' . $scheduleId . '.pdf',
+        ['Attachment' => true]
+    );
+
+    exit;
 }
 
 

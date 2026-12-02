@@ -667,3 +667,124 @@ async function submitGradesToRegistrar() {
 
     }
 }
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const table = document.getElementById('studentsTable');
+
+    // Stop if this page does not contain the student table.
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+    const searchInput = document.getElementById('studentSearch');
+    const statusFilter = document.getElementById('studentStatusFilter');
+    const pagination = document.getElementById('pagination');
+    const paginationInfo = document.getElementById('paginationInfo');
+
+    const rows = Array.from(tbody.querySelectorAll('tr'))
+        .filter(row => row.querySelectorAll('td').length > 1);
+
+    const rowsPerPage = 10;
+    let currentPage = 1;
+
+    function getFilteredRows() {
+        const search = searchInput?.value.toLowerCase().trim() || '';
+        const status = statusFilter?.value.toLowerCase() || '';
+
+        return rows.filter(row => {
+            const text = row.textContent.toLowerCase();
+            const rowStatus = row.querySelector('.badge')
+                ?.textContent.toLowerCase().trim() || '';
+
+            const matchesSearch = text.includes(search);
+            const matchesStatus = !status || rowStatus === status;
+
+            return matchesSearch && matchesStatus;
+        });
+    }
+
+    function renderPagination(filteredRows) {
+        pagination.innerHTML = '';
+
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+
+        if (totalPages === 0) {
+            paginationInfo.textContent = 'No students found';
+            return;
+        }
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = Math.min(start + rowsPerPage, filteredRows.length);
+
+        paginationInfo.textContent =
+            `Showing ${start + 1}–${end} of ${filteredRows.length} students`;
+
+        function addPageButton(label, page, disabled = false, active = false) {
+            const li = document.createElement('li');
+            li.className = `page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}`;
+
+            const button = document.createElement('button');
+            button.className = 'page-link';
+            button.type = 'button';
+            button.textContent = label;
+            button.disabled = disabled;
+
+            button.addEventListener('click', function () {
+                currentPage = page;
+                renderStudents();
+            });
+
+            li.appendChild(button);
+            pagination.appendChild(li);
+        }
+
+        addPageButton('Previous', currentPage - 1, currentPage === 1);
+
+        for (let page = 1; page <= totalPages; page++) {
+            addPageButton(
+                page,
+                page,
+                false,
+                page === currentPage
+            );
+        }
+
+        addPageButton('Next', currentPage + 1, currentPage === totalPages);
+    }
+
+    function renderStudents() {
+        const filteredRows = getFilteredRows();
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+
+        if (currentPage > totalPages) {
+            currentPage = Math.max(totalPages, 1);
+        }
+
+        rows.forEach(row => {
+            row.style.display = 'none';
+        });
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const visibleRows = filteredRows.slice(start, start + rowsPerPage);
+
+        visibleRows.forEach(row => {
+            row.style.display = '';
+        });
+
+        renderPagination(filteredRows);
+    }
+
+    searchInput?.addEventListener('input', function () {
+        currentPage = 1;
+        renderStudents();
+    });
+
+    statusFilter?.addEventListener('change', function () {
+        currentPage = 1;
+        renderStudents();
+    });
+
+    renderStudents();
+});

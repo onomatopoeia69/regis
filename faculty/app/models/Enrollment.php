@@ -82,6 +82,50 @@
 }
 
 
+protected function getStudentsBySchedule(int $scheduleId)
+{
+    $sql = "
+        SELECT
+            ee.enrollment_id,
+            ee.enrollment_status AS status,
+            es.student_id,
+            es.student_number,
+            ea.first_name,
+            ea.middle_name,
+            ea.surname,
+            cs.section_code
+
+        FROM enr_enrollments ee
+
+        INNER JOIN enr_students es
+            ON es.student_id = ee.student_id
+
+        INNER JOIN enr_applicants ea
+            ON ea.applicant_id = es.applicant_id
+
+        LEFT JOIN cc_sections cs
+            ON cs.id = ee.section_id
+
+        WHERE ee.schedule_id = :schedule_id
+
+        ORDER BY ea.surname ASC, ea.first_name ASC
+    ";
+
+    $stmt = $this->pdo->prepare($sql);
+
+    $stmt->bindValue(
+        ':schedule_id',
+        $scheduleId,
+        PDO::PARAM_INT
+    );
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+
    protected function getStudentThroughSchedule($id, $gradingPeriod)
 {
     $sql = "SELECT
