@@ -24,7 +24,7 @@ use App\Models\Semester;
         $subject = Subject::all();
         
       
-        $this->render('/students/grades',
+        $this->render('/grades/grades',
          [
              'user' => $user,
              'semester' => $semester,
@@ -32,8 +32,7 @@ use App\Models\Semester;
              'sy' => $sy,
              'subject' => $subject
             ]);
- 
-        
+         
     }  
 
 

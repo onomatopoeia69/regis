@@ -492,6 +492,14 @@
 
                 </button>
 
+                <button type="button"
+                    class="btn btn-success"
+                    id="assessClassBtn"
+                    data-submission-id="">
+                <i class="bi bi-clipboard-check me-1"></i>
+                Assess Grades
+            </button>
+
             </div>
 
         </div>

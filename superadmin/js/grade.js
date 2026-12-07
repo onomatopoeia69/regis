@@ -15,6 +15,7 @@
     const modal = new bootstrap.Modal(document.getElementById('filterModal'));
     const showModal = new bootstrap.Modal(document.getElementById('showClassList'));
     const viewClassBtn = document.getElementById('viewClassBtn');
+    const assessClassBtn = document.getElementById('assessClassBtn');
  
 
 
@@ -210,7 +211,9 @@ document.getElementById("studentsTableBody").addEventListener("click", async fun
         return;
     }
 
-    const scheduleId = e.target.dataset.id;
+    const scheduleId = e.target.dataset.scheduleId;
+    const submission_id = e.target.dataset.submissionId;
+    assessClassBtn.dataset.submissionId = submission_id;
 
     try {
 
@@ -369,7 +372,22 @@ document.getElementById("studentsTableBody").addEventListener("click", async fun
 
     }
 });
-  
+
+
+  assessClassBtn.addEventListener('click', function (e) {
+
+            const submission_id = e.target.dataset.submissionId;
+
+            if (!submission_id) {
+                alert('Submission ID is missing.');
+                return;
+            }
+
+            window.location.href =
+                `${BASE_URL}/grade-assessment/${submission_id}`;
+
+    });
+    
 
 
     
@@ -491,9 +509,12 @@ document.getElementById("studentsTableBody").addEventListener("click", async fun
                           <td>${grade.first_name} ${grade.last_name}</td>
                         <td>
 
-                           <button class="btn btn-sm btn-secondary view-btn" data-id="${grade.schedule_id}" >
-                                View
-                            </button>
+                        <button
+                            class="btn btn-sm btn-secondary view-btn"
+                            data-submission-id="${grade.submission_id}"
+                            data-schedule-id="${grade.schedule_id}">
+                            View
+                        </button>
 
                         </td>
                        

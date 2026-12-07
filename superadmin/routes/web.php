@@ -35,6 +35,7 @@ use App\Controllers\SubjectController;
 use App\Controllers\SubjectLoadingController;
 use App\Controllers\TeacherController;
 use App\Controllers\ReportController;
+use App\Controllers\GradeAssessmentController;
 
 use App\Controllers\TorController;
 use App\Controllers\TransfereeController;
@@ -377,6 +378,8 @@ $r->get('/exam-schedule/pdf',[ExaminationScheduleController::class,'examSchedule
 $r->get('/grades',[GradeController::class,'index']);
 $r->get('/grades/all',[GradeController::class,'allRegistrarGrades']);
 
+
+
 // document requirements
 
 $r->get('/requirements',[DocumentRequirementsController::class,'index']);
@@ -420,6 +423,18 @@ $r->post('/transferee/evaluation/store',[TransfereeController::class,'store']);
 $r->get('/transferee/evaluation/subject/{id:\d+}',[TransfereeController::class,'getApplicantEvaluatedSubjects']);
 $r->post('/transferee/evaluation/{id:\d+}/delete',[TransfereeController::class,'deleteEvaluation']);
 
+
+
+// grade assesment
+
+
+$r->get(
+    '/grade-assessment/{id:\d+}', [GradeAssessmentController::class, 'show']
+);
+
+$r->post(
+    '/grade-assessment/{id:\d+}/assess',[GradeAssessmentController::class, 'assess']
+);
 
 
 

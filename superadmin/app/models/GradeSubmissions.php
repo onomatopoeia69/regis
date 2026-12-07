@@ -68,6 +68,7 @@
         $dataSql = "SELECT 
 
             rgs.schedule_id AS schedule_id,
+            rgs.id AS submission_id,
             rgs.status AS submission_status,
             ccfac.first_name AS first_name,
             ccfac.last_name AS last_name,
