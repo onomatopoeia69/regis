@@ -36,6 +36,8 @@ use App\Controllers\SubjectLoadingController;
 use App\Controllers\TeacherController;
 use App\Controllers\ReportController;
 use App\Controllers\GradeAssessmentController;
+use App\Controllers\UserController;
+
 
 use App\Controllers\TorController;
 use App\Controllers\TransfereeController;
@@ -435,6 +437,33 @@ $r->get(
 $r->post(
     '/grade-assessment/{id:\d+}/assess',[GradeAssessmentController::class, 'assess']
 );
+
+
+// users management 
+
+// routes for users
+
+$r->addRoute('GET', '/users', [
+    'middleware' => ['auth'],
+    'uses' => [UserController::class, 'index']
+]);
+
+$r->addRoute('POST', '/users/store', [
+    'middleware' => ['auth'],
+    'uses' => [UserController::class, 'store']
+]);
+
+
+$r->addRoute('POST', '/users/update/{id:\d+}', function ($id) {
+    (new UserController())->update((int)$id);
+});
+
+$r->addRoute('POST', '/users/delete/{id:\d+}', function ($id) {
+    (new UserController())->delete((int)$id);
+});
+
+
+
 
 
 

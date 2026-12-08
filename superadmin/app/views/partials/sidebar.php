@@ -163,11 +163,12 @@
              <i class="fa-solid fa-chevron-down"></i>
             </a>
         </h2>
-        <div id="schoolSettings" class="collapse <?php echo in_array(CURRENT_URI, ['activity','profile','']) ? 'show' : '' ?>"  data-bs-parent="#sidebarMenu">
+        <div id="schoolSettings" class="collapse <?php echo in_array(CURRENT_URI, ['activity','profile','users']) ? 'show' : '' ?>"  data-bs-parent="#sidebarMenu">
             <ul>
                  <li><a href="<?php echo BASE_URL?>/settings/concerns" class="menu-link <?php echo CURRENT_URI  === "concerns" ? 'active' : '' ?>"" id="concerns">Concerns & Issue Tracking</a></li>    
                 <li><a href="<?php echo BASE_URL?>students" class="menu-link" id="profile">Profile</a></li>      
                 <li><a href="<?php echo BASE_URL?>/settings/activity" class="menu-link <?php echo CURRENT_URI  === "activity" ? 'active' : '' ?>"" id="profile">Activity Logs</a></li>      
+                  <li><a href="<?php echo BASE_URL?>/users" class="menu-link <?php echo CURRENT_URI  === "users" ? 'active' : '' ?>"" id="profile">User Management</a></li>  
             </ul>
         </div>
 
