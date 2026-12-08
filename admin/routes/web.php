@@ -2,6 +2,7 @@
 
 use App\Controllers\HomeController;
 use App\Controllers\LoginController;
+use App\Controllers\UserController;
 
 
 /**
@@ -45,6 +46,26 @@ $r->addRoute('GET', '/logout', [
     'uses' => [LoginController::class, 'logout']
 ]);
 
+// routes for users
+
+$r->addRoute('GET', '/users', [
+    'middleware' => ['auth'],
+    'uses' => [UserController::class, 'index']
+]);
+
+$r->addRoute('POST', '/users/store', [
+    'middleware' => ['auth'],
+    'uses' => [UserController::class, 'store']
+]);
+
+
+$r->addRoute('POST', '/users/update/{id:\d+}', function ($id) {
+    (new UserController())->update((int)$id);
+});
+
+$r->addRoute('POST', '/users/delete/{id:\d+}', function ($id) {
+    (new UserController())->delete((int)$id);
+});
 
 
 

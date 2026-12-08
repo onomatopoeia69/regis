@@ -43,15 +43,14 @@
         <hr>
         <h2>
             <a data-bs-toggle="collapse" href="#studentMenu" class="menu-toggle d-flex justify-content-between align-items-center text-decoration-none text-white">
-                Class Management
+                User Management
                 <i class="fa-solid fa-chevron-down"></i>
             </a>
         </h2>
 
-        <div id="studentMenu" class="collapse <?php echo in_array(CURRENT_URI, ['class', 'class-schedule']) ? 'show' : '' ?>" data-bs-parent="#sidebarMenu">
+        <div id="studentMenu" class="collapse <?php echo in_array(CURRENT_URI, ['users']) ? 'show' : '' ?>" data-bs-parent="#sidebarMenu">
             <ul>
-                <li><a href="<?php echo BASE_URL ?>/class" class="menu-link <?php echo CURRENT_URI  === "class" ? 'active' : '' ?>" id="student">Classes</a></li>
-                  <li><a href="<?php echo BASE_URL ?>/class-schedule" class="menu-link <?php echo CURRENT_URI  === "class-schedule" ? 'active' : '' ?>" id="student">Class Schedule</a></li>
+                <li><a href="<?php echo BASE_URL ?>/users" class="menu-link <?php echo CURRENT_URI  === "users" ? 'active' : '' ?>" id="student">Users</a></li>
 
             </ul>
         </div>
@@ -67,7 +66,7 @@
         </h2>
         <div id="schoolSettings" class="collapse <?php echo in_array(CURRENT_URI, ['activity']) ? 'show' : '' ?>" data-bs-parent="#sidebarMenu">
             <ul>
-                <li><a href="<?php echo BASE_URL ?>students" class="menu-link" id="profile">Profile</a></li>
+                <li><a href="<?php echo BASE_URL ?>students" class="menu-link" id="profile">Logs & Audits</a></li>
             </ul>
         </div>
         <hr>
