@@ -3,6 +3,7 @@
 use App\Controllers\HomeController;
 use App\Controllers\LoginController;
 use App\Controllers\UserController;
+use App\Controllers\ActivityController;
 
 
 /**
@@ -68,6 +69,44 @@ $r->addRoute('POST', '/users/delete/{id:\d+}', function ($id) {
 });
 
 
+// routes for activity 
 
+$r->addRoute('GET', '/settings/activity', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'index']
+]);
 
+$r->addRoute('GET', '/activity/pdf', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'activityPDF']
+]);
 
+$r->addRoute('GET', '/activity/excel', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'activityExcel']
+]);
+
+$r->addRoute('GET', '/activivty/csv', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'activityCSV']
+]);
+
+$r->addRoute('GET', '/activity/all', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'allActivity']
+]);
+
+$r->addRoute('GET', '/activity/{id:\d+}', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'show']
+]);
+
+$r->addRoute('POST', '/activity/delete', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'destroy']
+]);
+
+$r->addRoute('GET', '/activity/api', [
+    'middleware' => ['auth'],
+    'uses' => [ActivityController::class, 'allActivityWithoutPagination']
+]);

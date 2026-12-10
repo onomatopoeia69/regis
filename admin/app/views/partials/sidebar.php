@@ -66,7 +66,7 @@
         </h2>
         <div id="schoolSettings" class="collapse <?php echo in_array(CURRENT_URI, ['activity']) ? 'show' : '' ?>" data-bs-parent="#sidebarMenu">
             <ul>
-                <li><a href="<?php echo BASE_URL ?>students" class="menu-link" id="profile">Logs & Audits</a></li>
+                <li><a href="<?php echo BASE_URL ?>/settings/activity" class="menu-link" id="profile">Logs & Audits</a></li>
             </ul>
         </div>
         <hr>
